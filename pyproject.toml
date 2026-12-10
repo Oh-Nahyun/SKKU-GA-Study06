@@ -1,5 +1,5 @@
 [project]
-name = "capybara-server"
+name = "SKKU-GA-Study06"
 version = "0.1.0"
 description = "Add your description here"
 readme = "README.md"
@@ -9,16 +9,8 @@ authors = [
 requires-python = ">=3.14"
 dependencies = [
     "fastapi>=0.166.0",
+    "uvicorn",
 ]
 
-[project.scripts]
-capybara-server = "capybara_server:main"
-
-[build-system]
-requires = ["uv_build>=0.13.13,<0.14.0"]
-build-backend = "uv_build"
-
-[tool.uv.workspace]
-members = [
-    "src",
-]
+[tool.uv]
+package = false
