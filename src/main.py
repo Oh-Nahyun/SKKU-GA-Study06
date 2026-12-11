@@ -32,16 +32,18 @@ def attendance_reward():
 
 @app.get("/calculate/add")
 def add(number1: int, number2: int, number3: int = 0):
-    return {f"result: {number1 + number2 + number3}"}
+    return {"result": number1 + number2 + number3}
 
 @app.get("/calculate/sub")
 def sub(number1: int, number2: int):
-    return {f"result: {number1 - number2}"}
+    return {"result": number1 - number2}
 
 @app.get("/calculate/mul")
 def mul(number1: int, number2: int):
-    return {f"result: {number1 * number2}"}
+    return {"result": number1 * number2}
 
 @app.get("/calculate/div")
 def div(number1: int, number2: int):
-    return {f"result: {number1 / number2}"}
+    if number2 == 0:
+        raise HTTPException(status_code=400, detail="0으로 나눌 수 없습니다.")
+    return {"result": number1 / number2}
