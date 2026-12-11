@@ -26,7 +26,7 @@ def image(name: str):
     else:
         raise HTTPException(status_code=404, detail="고른 이미지 없습니다.")
 
-@app.get("tables/attendance_reward")
+@app.get("/tables/attendance_reward")
 def attendance_reward():
     return FileResponse('tables/AttendanceRewardTable.csv')
 
