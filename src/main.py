@@ -1,4 +1,5 @@
 # FastAPI는 파이썬에서 API 서버를 빠르게 만들어 주는 프레임워크
+import csv
 import os
 from fastapi import FastAPI, HTTPException
 from starlette.responses import FileResponse
@@ -28,7 +29,16 @@ def image(name: str):
 
 @app.get("/tables/attendance_reward")
 def attendance_reward():
-    return FileResponse('tables/AttendanceRewardTable.csv')
+    rewards = []
+    with open('tables/AttendanceRewardTable.csv') as file:
+        for row in csv.DictReader(file):
+            rewards.append(
+                {
+                    "day": int(row["day"]),
+                    "type": row["type"],
+                    "amount": int(row["amount"])
+                })
+    return {"rewards": rewards}
 
 @app.get("/calculate/add")
 def add(number1: int, number2: int, number3: int = 0):
