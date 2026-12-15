@@ -26,6 +26,13 @@ def register(body: AccountRequest):
     accounts[body.email] = body.password
     return {"result": True}
 
+@app.post("/auth/login")
+def login(body: AccountRequest):
+    # 없거나 틀린 계정은 401로 반환한다.
+    if accounts.get(body.email) != body.password:
+        raise HTTPException(status_code=401, detail="이메일 또는 비밀번호가 올바르지 않습니다.")
+    return {"email": body.email}
+
 @app.get("/tables/attendance_reward")
 def attendance_reward():
     rewards = []
