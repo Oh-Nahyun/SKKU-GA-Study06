@@ -17,7 +17,7 @@ class AccountRequest(BaseModel):
     password: str
 
 # GET /auth/register?email=capy@dev.com&password=1234qwer!
-# POST /auth/register?
+# POST /auth/register
 @app.post("/auth/register")
 def register(body: AccountRequest):
     # 중복된 계정이면 에러코드 400과 이유를 반환한다.
