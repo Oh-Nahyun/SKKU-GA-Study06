@@ -11,6 +11,43 @@ app = FastAPI()
 # 계정들: {이메일: 비밀번호}
 accounts = {}
 
+# 데이터들
+currencies = {}
+upgrades = {}
+
+# 플레이어 데이터
+player = {}
+
+@app.get("/player")
+def get_player():
+    return player
+
+@app.post("/player")
+def save_player(player_data: dict):
+    player.clear()
+    player.update(player_data)
+    return player
+
+# @app.get("/player/currency")
+# def get_currency():
+#     return currencies
+#
+# @app.post("/player/currency")
+# def save_currency(currency_data: dict):
+#     currencies.clear()
+#     currencies.update(currency_data)
+#     return currencies
+#
+# @app.get("/player/upgrade")
+# def get_upgrade():
+#     return upgrades
+#
+# @app.post("/player/upgrade")
+# def save_upgrade(upgrade_data: dict):
+#     upgrades.clear()
+#     upgrades.update(upgrade_data)
+#     return upgrades
+
 # 회원가입 또는 로그인 요청 POST 데이터
 class AccountRequest(BaseModel):
     email: str
