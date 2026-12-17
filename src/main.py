@@ -2,7 +2,6 @@
 import csv
 import os
 import secrets
-from unittest import result
 
 from fastapi.security import HTTPBearer
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -89,9 +88,7 @@ def save_player(player_data: dict, user=Depends(get_current_user)):
     client.table("player_data").upsert({
         "user_id": user["user_id"],
         "data": player_data
-    },
-        on_conflict="user_id",
-    ).execute()
+    }, on_conflict="user_id", ).execute()
 
     # players[user["email"]] = player_data
 
@@ -147,20 +144,21 @@ def register(body: AccountRequest):
     client = make_supabase_client()
 
     try:
-        client.auth.sign_up({
+        result = client.auth.sign_up({
             "email" : body.email,
             "password" : body.password
         })
     except AuthApiError as error:
-        # 중복된 계정이면 에러코드 400과 이유를 반환한다.
-        if body.email in accounts:
+        # 중복된 계정이면 에러코드 400과 이유를 반환한다. (클라이언트는 400을 받으면 로그인으로 넘어간다.)
+        if error.code == "user_already_exists" or "already registered" in error.message:
             raise HTTPException(status_code=400, detail="이미 가입한 이메일입니다.")
-        # accounts[body.email] = body.password
-        raise
+        # 그 밖의 가입 실패는 수파베이스가 알려준 이유를 서버 로그와 응답에 남긴다.
+        print(f"회원가입 실패: {error.code} {error.message}")
+        raise HTTPException(status_code=500, detail=f"회원가입 실패: {error.message}")
 
-    # 시크릿 모듈을 이용해서 어려운 16글자 토큰을 만든다.
-    # token = secrets.token_hex(16)
-    # tokens[token] = body.email  # 토큰의 주인이 누구 이메일인지 저장
+    # 수파베이스의 이메일 인증(Confirm email)이 켜져 있으면 세션(토큰)이 없다.
+    if result.session is None:
+        raise HTTPException(status_code=500, detail="세션이 없습니다. 수파베이스에서 이메일 인증(Confirm email)을 꺼 주세요.")
 
     return {"email": body.email, "access_token": result.session.access_token}
 
