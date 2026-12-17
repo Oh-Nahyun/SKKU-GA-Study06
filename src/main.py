@@ -30,7 +30,7 @@ bearer_scheme = HTTPBearer()
 # Bearer 토큰을 비교해서 누가(이메일) 보낸 요청인지 알아내는 함수
 def get_current_user(credentials=Depends(bearer_scheme)):
     # 요청 헤더에 토큰이 없거나, 우리가 준 토큰이 아니라면 401 에러
-    if credentials is None or credentials.credintials not in tokens:
+    if credentials is None or credentials.credentials not in tokens:
         raise HTTPException(status_code=401, detail="로그인이 필요합니다.")
     # 있다면? 누구 이메일인지 반환
     return {"email": tokens[credentials.credentials]}
