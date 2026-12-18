@@ -187,16 +187,40 @@ def login(body: AccountRequest):
 
 @app.get("/tables/attendance_reward")
 def attendance_reward():
-    rewards = []
-    with open('tables/AttendanceRewardTable.csv') as file:
-        for row in csv.DictReader(file):
-            rewards.append(
-                {
-                    "day": int(row["day"]),
-                    "type": row["type"],
-                    "amount": int(row["amount"])
-                })
-    return {"rewards": rewards}
+    client = make_supabase_client()
+
+    result = (
+        # nosql, linq
+        client.table("attendance_rewards")
+              .select('day,type,amount')
+              .order('day')
+              .execute())
+
+    return {"rewards": result.data}
+
+    # rewards = []
+    # with open('tables/AttendanceRewardTable.csv') as file:
+    #     for row in csv.DictReader(file):
+    #         rewards.append(
+    #             {
+    #                 "day": int(row["day"]),
+    #                 "type": row["type"],
+    #                 "amount": int(row["amount"])
+    #             })
+    # return {"rewards": rewards}
+
+# 업그레이드 기획 값(스펙) 표를 수파베이스에서 읽어 반환한다.
+@app.get("/tables/upgrade_spec")
+def upgrade_spec():
+    client = make_supabase_client()
+
+    result = (
+        client.table("upgrade_specs")
+              .select('type,name,description_format,cost_currency_type,'
+                      'base_cost,cost_growth_rate,effect_per_level,max_level')
+              .execute())
+
+    return {"specs": result.data}
 
 # @app.get("/")
 # def root():
