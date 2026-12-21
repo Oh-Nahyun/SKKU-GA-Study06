@@ -63,6 +63,13 @@ def get_current_user(credentials=Depends(bearer_scheme)):
     # return {"email": tokens[credentials.credentials]}
     return {"user_id": result.user.id}
 
+# --------------------------------------------------
+
+@app.get("/")
+def root():
+    return "카피바라 서버 출동 준비 완료!"
+
+# --------------------------------------------------
 
 @app.get("/player")
 def get_player(user=Depends(get_current_user)):
@@ -259,3 +266,16 @@ def upgrade_spec():
 #     if number2 == 0:
 #         raise HTTPException(status_code=400, detail="0으로 나눌 수 없습니다.")
 #     return {"result": number1 / number2}
+
+# --------------------------------------------------
+
+from datetime import datetime, timezone, timedelta
+
+# 세계 표준 시로부터 시차 9시간 적용
+KST = timezone(timedelta(hours = 9))
+
+@app.get("/time")
+def server_time():
+    # 서버 컴퓨터의 기기 시간 -> +- 한국 시차를 반영
+    now = datetime.now(KST)
+    return {"now": now}
